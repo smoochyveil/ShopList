@@ -1,5 +1,6 @@
 ﻿
 using CommunityToolkit.Mvvm.Input;
+using ShopList.Maui.Data;
 using ShopList.Maui.Models;
 using ShopList.Maui.Views;
 using System.Collections.ObjectModel;
@@ -17,33 +18,36 @@ namespace ShopList.Maui.ViewsModels
             LoadItems();
         }
 
-        private void LoadItems()
+        private async Task LoadItems()
         {
-            Items.Add(new ShopListItem
-            {
-                Nombre = "Leche",
-                Cantidad = 2,
-                Comprado = false
-            });
-
-            Items.Add(new ShopListItem
-            {
-                Nombre = "Pan",
-                Cantidad = 1,
-                Comprado = false
-            });
-
-            Items.Add(new ShopListItem
-            {
-                Nombre = "Harina",
-                Cantidad = 12,
-                Comprado = false
-            });
+           
+            var allItems = await AppSQLiteDatabase.GetAllAsync();
+            Items = new ObservableCollection<ShopListItem>(allItems);
         }
         [RelayCommand]
-        private async Task ShowNewItemFormAsync()
+        private async Task ShowItemDetailFormAsync(ShopListItem item)
         {
-            await Shell.Current.GoToAsync(nameof(EditShopListItemPage));
+            await Shell.Current.GoToAsync(nameof(ItemDataPage),
+                new Dictionary<string, object>
+                {
+                    { "Item", item }
+                }) ;
+        }
+        [RelayCommand]
+        private async Task ShowNewItemFormAsync() => await Shell.Current.GoToAsync(nameof(EditShopListItemPage),
+                new Dictionary<string, object>
+                {
+                    { "Item", new ShopListItem() },
+                    {"ParentRefreshAction", RefreshAddedAsync}
+                }
+                );
+
+        public async Task RefreshAddedAsync(ShopListItem addedItem)
+        {
+            if (addedItem is not null)
+            {
+                Items.Add(addedItem);
+            }
         }
 
     }

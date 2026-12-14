@@ -5,6 +5,7 @@
              xmlns:models="clr-namespace:ShopList.Maui.Models"
              x:Class="ShopList.Maui.Views.MainPage"
              Title="Listas de compras">
+  
 
     <Grid>
         <CollectionView
